@@ -1,10 +1,10 @@
 // تنظیمات فروشگاه را در همین فایل تغییر دهید.
 window.STORE_CONFIG = {
-  storeName: "فروشگاه من",
-  description: "توضیح کوتاه فروشگاه شما",
+  storeName: "پوشاک",
+  description: "پوشاک درجه یک",
   heroTitle: "به فروشگاه ما خوش آمدید",
-  heroDescription: "محصولات فروشگاه را اینجا معرفی کنید.",
-  telegramUsername: "YOUR_TELEGRAM_USERNAME",
+  heroDescription: "مردانه زنانه بچه گانه",
+  telegramUsername: "f2g2h",
   currency: "تومان",
   logo: "", // نمونه: assets/images/branding/logo.png
   primaryColor: "#263746",
