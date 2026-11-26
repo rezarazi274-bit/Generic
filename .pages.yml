@@ -1,0 +1,39 @@
+media:
+  - name: product-images
+    label: تصاویر محصولات
+    input: assets/images/products
+    output: /assets/images/products
+content:
+  - name: products
+    label: محصولات
+    type: file
+    path: data/products.json
+    format: json
+    fields:
+      - name: id
+        label: شناسه یکتا
+        type: string
+        required: true
+      - name: name
+        label: نام محصول
+        type: string
+        required: true
+      - name: category
+        label: دسته‌بندی
+        type: string
+      - name: brand
+        label: برند (اختیاری)
+        type: string
+      - name: price
+        label: قیمت
+        type: number
+        required: true
+      - name: image
+        label: مسیر تصویر
+        type: string
+      - name: description
+        label: توضیحات
+        type: text
+      - name: available
+        label: موجود است؟
+        type: boolean
