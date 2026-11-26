@@ -1,25 +1,55 @@
-const cfg = window.STORE_CONFIG || {};
+let cfg = window.STORE_CONFIG || {};
 const $ = (id) => document.getElementById(id);
 let products = [];
 let cart = JSON.parse(localStorage.getItem("catalog-cart") || "[]");
 let activeCategory = "همه";
 
 const fa = (value) => Number(value || 0).toLocaleString("fa-IR");
-const money = (value) => `${fa(value)} ${cfg.currency || ""}`;
+const money = (value) => `${fa(value)} ${cfg.currency || "تومان"}`;
 
-document.documentElement.style.setProperty("--primary", cfg.primaryColor || "#263746");
-document.documentElement.style.setProperty("--accent", cfg.accentColor || "#d6a85f");
-$("store-name").textContent = cfg.storeName || "فروشگاه من";
-$("footer-store-name").textContent = cfg.storeName || "فروشگاه من";
-$("store-description").textContent = cfg.description || "";
-$("hero-title").textContent = cfg.heroTitle || "به فروشگاه ما خوش آمدید";
-$("hero-description").textContent = cfg.heroDescription || "";
-document.title = cfg.storeName || "فروشگاه من";
-if (cfg.logo) { $("store-logo").src = cfg.logo; $("store-logo").hidden = false; }
-
+async function loadSettings() {
+  try {
+    const response = await fetch("data/site.json", { cache: "no-store" });
+    if (response.ok) cfg = { ...cfg, ...(await response.json()) };
+  } catch (error) {
+    console.warn("تنظیمات سایت بارگذاری نشد؛ از تنظیمات پیش‌فرض استفاده می‌شود.", error);
+  }
+  applySettings();
+}
+function applySettings() {
+  const root = document.documentElement;
+  root.style.setProperty("--primary", cfg.primaryColor || "#263746");
+  root.style.setProperty("--accent", cfg.accentColor || "#d6a85f");
+  root.style.setProperty("--background", cfg.backgroundColor || "#f6f7f8");
+  root.style.setProperty("--surface", cfg.surfaceColor || "#ffffff");
+  root.style.setProperty("--text", cfg.textColor || "#20262c");
+  $("store-name").textContent = cfg.storeName || "فروشگاه من";
+  $("footer-store-name").textContent = cfg.storeName || "فروشگاه من";
+  $("store-description").textContent = cfg.description || "";
+  $("hero-eyebrow").textContent = cfg.heroEyebrow || "";
+  $("hero-title").textContent = cfg.heroTitle || "";
+  $("hero-description").textContent = cfg.heroDescription || "";
+  document.title = cfg.storeName || "فروشگاه من";
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.content = cfg.description || "فروشگاه آنلاین";
+  if (cfg.logo) {
+    $("store-logo").src = cfg.logo;
+    $("store-logo").hidden = false;
+  } else {
+    $("store-logo").hidden = true;
+  }
+  if (cfg.banner) {
+    $("banner-image").src = cfg.banner;
+    $("banner-image").alt = cfg.heroTitle || "تصویر فروشگاه";
+    $("hero-banner").hidden = false;
+  } else {
+    $("hero-banner").hidden = true;
+  }
+}
 async function loadProducts() {
   try {
-    const response = await fetch("data/products.json");
+    const response = await fetch("data/products.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("Products file not found");
     products = await response.json();
     if (!Array.isArray(products)) products = [];
   } catch (error) {
@@ -29,7 +59,6 @@ async function loadProducts() {
   renderProducts();
   renderCart();
 }
-
 function renderCategories() {
   const categories = ["همه", ...new Set(products.map(p => p.category).filter(Boolean))];
   $("categories").innerHTML = "";
@@ -42,7 +71,6 @@ function renderCategories() {
     $("categories").appendChild(button);
   });
 }
-
 function renderProducts() {
   const query = $("search").value.trim().toLowerCase();
   const visible = products.filter(p => {
@@ -119,10 +147,10 @@ $("checkout").addEventListener("click", () => {
   }, 0);
   const message = `سلام، سفارش جدید دارم:\n${lines.join("\n")}\nجمع کل: ${money(total)}`;
   const username = String(cfg.telegramUsername || "").replace(/^@/, "");
-  if (!username || username === "YOUR_TELEGRAM_USERNAME") {
-    alert("ابتدا شناسه تلگرام فروشگاه را در assets/js/config.js وارد کنید.");
-    return;
-  }
+  if (!username) { alert("ابتدا شناسه تلگرام فروشگاه را در Pages CMS وارد کنید."); return; }
   window.open(`https://t.me/${encodeURIComponent(username)}?text=${encodeURIComponent(message)}`, "_blank");
 });
-loadProducts();
+(async function init() {
+  await loadSettings();
+  await loadProducts();
+})();
